@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
-import { getProductById, formatPrice } from "../data/products.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 import { useCart } from "../context/CartContext.jsx";
+import { assetUrl, getProductById, formatPrice } from "../data/products.js";
 
 export default function ProductPage() {
   const { openOrder } = useOutletContext();

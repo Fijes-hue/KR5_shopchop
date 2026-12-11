@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { formatPrice } from "../data/products.js";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
+import { assetUrl, formatPrice } from "../data/products.js";
 
 export default function ProductCard({ product, onOrder }) {
   const { isFavorite, toggleFavorite } = useFavorites();

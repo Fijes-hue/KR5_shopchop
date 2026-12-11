@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import { assetUrl } from "../data/products.js";
 
 const navClass = ({ isActive }) =>
   "site-nav__link" + (isActive ? " site-nav__link--active" : "");

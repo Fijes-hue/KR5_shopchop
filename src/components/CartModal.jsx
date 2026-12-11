@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Modal from "./Modal.jsx";
-import { formatPrice } from "../data/products.js";
 import { useCart } from "../context/CartContext.jsx";
+import { assetUrl, formatPrice } from "../data/products.js";
 
 export default function CartModal({ open, onClose, onCheckout }) {
   const cart = useCart();

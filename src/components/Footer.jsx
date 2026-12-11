@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { assetUrl } from "../data/products.js";
 
 export default function Footer({ onOpenModal }) {
   return (
