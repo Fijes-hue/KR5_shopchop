@@ -23,7 +23,7 @@ export default function Header({ onOpenModal }) {
         <div className="site-header__left">
           <Link className="site-header__logo" to="/">
             <img
-              src="/images/lOGO.jpeg"
+              src={assetUrl("/images/lOGO.jpeg")}
               alt="Логотип ShopChop — оранжевый круглый знак магазина баскетбольной экипировки"
               className="site-header__logo-img"
             />

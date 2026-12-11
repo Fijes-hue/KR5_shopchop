@@ -35,7 +35,7 @@ export default function ProductPage() {
         <div className="product-page__media">
           <img
             className="product-page__image"
-            src={product.image}
+            src={assetUrl(product.image)}
             alt={product.alt}
           />
         </div>

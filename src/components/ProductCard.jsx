@@ -30,7 +30,11 @@ export default function ProductCard({ product, onOrder }) {
       </button>
 
       <div className="product-card__media">
-        <img className="product-image" src={product.image} alt={product.alt} />
+        <img
+          className="product-image"
+          src={assetUrl(product.image)}
+          alt={product.alt}
+        />
       </div>
       <h3 className="product-card__title">
         {product.shortTitle ?? product.title}

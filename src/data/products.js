@@ -1,4 +1,11 @@
 import products from "./products.json";
+const base = import.meta.env.BASE_URL;
+
+export const assetUrl = (src) => {
+  if (!src) return src;
+  if (/^(https?:)?\/\//.test(src) || src.startsWith("data:")) return src;
+  return `${base}${String(src).replace(/^\/+/, "")}`;
+};
 
 export { products };
 

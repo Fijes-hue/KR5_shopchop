@@ -14,14 +14,21 @@ export default function CartModal({ open, onClose, onCheckout }) {
   };
 
   const left = Math.max(0, cart.freeDeliveryFrom - cart.afterDiscount);
-  const progress = Math.min(100, (cart.afterDiscount / cart.freeDeliveryFrom) * 100);
+  const progress = Math.min(
+    100,
+    (cart.afterDiscount / cart.freeDeliveryFrom) * 100,
+  );
 
   return (
     <Modal open={open} onClose={onClose} title="Корзина">
       {cart.status === "loading" ? (
         <p>Загрузка корзины…</p>
       ) : cart.status === "error" ? (
-        <button type="button" className="button button--secondary" onClick={cart.reload}>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={cart.reload}
+        >
           Повторить загрузку корзины
         </button>
       ) : cart.lines.length === 0 ? (
@@ -45,7 +52,11 @@ export default function CartModal({ open, onClose, onCheckout }) {
           <ul className="cart-list">
             {cart.lines.map(({ product, qty }) => (
               <li className="cart-list__item" key={product.id}>
-                <img className="cart-list__img" src={product.image} alt="" />
+                <img
+                  className="cart-list__img"
+                  src={assetUrl(product.image)}
+                  alt=""
+                />
                 <div className="cart-list__info">
                   <span className="cart-list__name">
                     {product.shortTitle ?? product.title}
