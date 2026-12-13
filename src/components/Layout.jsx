@@ -5,6 +5,7 @@ import Footer from "./Footer.jsx";
 import AppModals from "./AppModals.jsx";
 import OrderDialog from "./OrderDialog.jsx";
 import CartModal from "./CartModal.jsx";
+import QuickViewModal from "./QuickViewModal.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { formatPrice } from "../data/products.js";
 
@@ -13,6 +14,7 @@ export default function Layout() {
   const [modal, setModal] = useState(null); // "favorites" | "account" | "phone" | "support" | "cart" | null
   const [orderOpen, setOrderOpen] = useState(false);
   const [orderProduct, setOrderProduct] = useState("");
+  const [quickProduct, setQuickProduct] = useState(null);
   const [sent, setSent] = useState(false);
   const cart = useCart();
   const [scrolled, setScrolled] = useState(0); // 0..100
@@ -35,6 +37,20 @@ export default function Layout() {
     setOrderOpen(true);
   }, []);
 
+  const openQuickView = useCallback((product) => {
+    setQuickProduct(product);
+  }, []);
+
+  const closeQuickView = useCallback(() => setQuickProduct(null), []);
+
+  const orderFromQuickView = useCallback(
+    (productName) => {
+      setQuickProduct(null);
+      openOrder(productName);
+    },
+    [openOrder],
+  );
+
   const handleSent = () => {
     setSent(true);
     setTimeout(() => setSent(false), 4000);
@@ -44,6 +60,7 @@ export default function Layout() {
   useEffect(() => {
     window.scrollTo(0, 0);
     setModal(null);
+    setQuickProduct(null);
   }, [pathname]);
 
   return (
@@ -52,13 +69,18 @@ export default function Layout() {
 
       <Header onOpenModal={setModal} />
 
-      <Outlet context={{ openOrder }} />
+      <Outlet context={{ openOrder, openQuickView }} />
 
       {sent && <p className="success-message">Форма успешно отправлена!</p>}
 
       <Footer onOpenModal={setModal} />
 
       <AppModals modal={modal} onClose={closeModal} />
+      <QuickViewModal
+        product={quickProduct}
+        onClose={closeQuickView}
+        onOrder={orderFromQuickView}
+      />
       <CartModal
         open={modal === "cart"}
         onClose={closeModal}

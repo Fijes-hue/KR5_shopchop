@@ -3,15 +3,19 @@ import { Link, useOutletContext, useParams } from "react-router-dom";
 import NotFoundPage from "./NotFoundPage.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { assetUrl, getProductById, formatPrice } from "../data/products.js";
+import RecentlyViewed, { trackRecentlyViewed } from "../components/RecentlyViewed.jsx";
 
 export default function ProductPage() {
-  const { openOrder } = useOutletContext();
+  const { openOrder, openQuickView } = useOutletContext();
   const { id } = useParams();
   const product = getProductById(id);
   const { add } = useCart();
 
   useEffect(() => {
-    if (product) document.title = `${product.title} — ShopChop`;
+    if (product) {
+      document.title = `${product.title} — ShopChop`;
+      trackRecentlyViewed(product.id);
+    }
     return () => {
       document.title = "ShopChop — интернет-магазин";
     };
@@ -91,6 +95,7 @@ export default function ProductPage() {
           </div>
         </section>
       )}
+      <RecentlyViewed currentProductId={product.id} openQuickView={openQuickView} />
     </main>
   );
 }

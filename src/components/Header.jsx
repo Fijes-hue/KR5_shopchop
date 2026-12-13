@@ -1,8 +1,9 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
-import { assetUrl } from "../data/products.js";
+import { assetUrl, formatPrice, products } from "../data/products.js";
 
 const navClass = ({ isActive }) =>
   "site-nav__link" + (isActive ? " site-nav__link--active" : "");
@@ -12,11 +13,76 @@ export default function Header({ onOpenModal }) {
   const { count } = useCart();
   const navigate = useNavigate();
 
-  const onSearch = (e) => {
-    e.preventDefault();
-    const q = String(new FormData(e.target).get("q") ?? "").trim();
+  const [query, setQuery] = useState("");
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const searchRef = useRef(null);
+
+  const suggestions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return products
+      .filter((p) =>
+        `${p.title} ${p.shortTitle ?? ""} ${p.shortDescription ?? ""}`
+          .toLowerCase()
+          .includes(q),
+      )
+      .slice(0, 6);
+  }, [query]);
+
+  // Закрываем подсказки по клику вне формы поиска.
+  useEffect(() => {
+    const onPointerDown = (event) => {
+      if (!searchRef.current?.contains(event.target)) {
+        setSuggestOpen(false);
+        setActiveIndex(-1);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  const goToProduct = (product) => {
+    setSuggestOpen(false);
+    setActiveIndex(-1);
+    setQuery("");
+    navigate(`/product/${product.id}`);
+  };
+
+  const goToCatalog = () => {
+    const q = query.trim();
+    setSuggestOpen(false);
+    setActiveIndex(-1);
     navigate(q ? `/catalog?q=${encodeURIComponent(q)}` : "/catalog");
   };
+
+  const onSearch = (e) => {
+    e.preventDefault();
+    if (suggestOpen && activeIndex >= 0 && suggestions[activeIndex]) {
+      goToProduct(suggestions[activeIndex]);
+      return;
+    }
+    goToCatalog();
+  };
+
+  const onSearchKeyDown = (e) => {
+    if (e.key === "Escape") {
+      setSuggestOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    if (!suggestOpen || suggestions.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i + 1) % suggestions.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    }
+  };
+
+  const showSuggest = suggestOpen && query.trim().length > 0;
 
   return (
     <header className="site-header">
@@ -35,6 +101,7 @@ export default function Header({ onOpenModal }) {
             className="site-header__search"
             onSubmit={onSearch}
             role="search"
+            ref={searchRef}
           >
             <input
               className="site-header__search-input"
@@ -42,6 +109,17 @@ export default function Header({ onOpenModal }) {
               name="q"
               placeholder="Например: протеин"
               aria-label="Поиск товаров"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSuggestOpen(true);
+                setActiveIndex(-1);
+              }}
+              onFocus={() => setSuggestOpen(true)}
+              onKeyDown={onSearchKeyDown}
+              autoComplete="off"
+              aria-expanded={showSuggest}
+              aria-controls="search-suggestions"
             />
             <button
               className="site-header__search-btn button button--primary"
@@ -49,6 +127,69 @@ export default function Header({ onOpenModal }) {
             >
               Найти
             </button>
+
+            {showSuggest && (
+              <div
+                className="search-suggest"
+                id="search-suggestions"
+              >
+                {suggestions.length === 0 ? (
+                  <p className="search-suggest__empty">
+                    Ничего не найдено. Попробуйте другой запрос.
+                  </p>
+                ) : (
+                  <>
+                    <ul
+                      className="search-suggest__list"
+                      role="listbox"
+                      aria-label="Подсказки поиска"
+                    >
+                      {suggestions.map((product, index) => (
+                        <li key={product.id}>
+                          <button
+                            className={
+                              "search-suggest__item" +
+                              (index === activeIndex
+                                ? " search-suggest__item--active"
+                                : "")
+                            }
+                            type="button"
+                            role="option"
+                            aria-selected={index === activeIndex}
+                            onMouseEnter={() => setActiveIndex(index)}
+                            onClick={() => goToProduct(product)}
+                          >
+                            <img
+                              className="search-suggest__img"
+                              src={assetUrl(product.image)}
+                              alt=""
+                              width="44"
+                              height="44"
+                              loading="lazy"
+                            />
+                            <span className="search-suggest__info">
+                              <span className="search-suggest__title">
+                                {product.shortTitle ?? product.title}
+                              </span>
+                              <span className="search-suggest__price">
+                                {formatPrice(product.price)}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      className="search-suggest__all"
+                      type="button"
+                      onClick={goToCatalog}
+                    >
+                      Все результаты по запросу «{query.trim()}»
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </form>
 
           <div className="site-header__actions">

@@ -104,7 +104,7 @@ const faq = [
 ];
 
 export default function HomePage() {
-  const { openOrder } = useOutletContext();
+  const { openOrder, openQuickView } = useOutletContext();
   const popular = products.filter((p) => p.featured);
 
   return (
@@ -140,8 +140,14 @@ export default function HomePage() {
       <section className="section" id="popular">
         <h2 className="section__title">Популярные товары</h2>
         <div className="products-grid">
-          {popular.map((p) => (
-            <ProductCard key={p.id} product={p} onOrder={openOrder} />
+          {popular.map((p, index) => (
+            <ProductCard
+              key={p.id}
+              product={p}
+              onOrder={openOrder}
+              onQuickView={openQuickView}
+              revealDelay={Math.min(index, 5) * 70}
+            />
           ))}
         </div>
       </section>

@@ -1,15 +1,29 @@
 import { Link } from "react-router-dom";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
+import useReveal from "../hooks/useReveal.js";
 import { assetUrl, formatPrice } from "../data/products.js";
 
-export default function ProductCard({ product, onOrder }) {
+export default function ProductCard({
+  product,
+  onOrder,
+  onQuickView,
+  revealDelay = 0,
+}) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { add } = useCart();
+  const [cardRef, revealed] = useReveal();
   const fav = isFavorite(product.id);
 
   return (
-    <article className="product-card product-card--featured">
+    <article
+      ref={cardRef}
+      className={
+        "product-card product-card--featured reveal-card" +
+        (revealed ? " reveal-card--visible" : "")
+      }
+      style={{ "--reveal-delay": `${revealDelay}ms` }}
+    >
       <button
         className="product-card__favorite"
         type="button"
@@ -34,7 +48,21 @@ export default function ProductCard({ product, onOrder }) {
           className="product-image"
           src={assetUrl(product.image)}
           alt={product.alt}
+          loading="lazy"
         />
+        {onQuickView && (
+          <button
+            className="product-card__quick"
+            type="button"
+            aria-label={`Быстрый просмотр: ${product.title}`}
+            onClick={() => onQuickView(product)}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M12 5c-5.2 0-9.4 3.5-11 7 1.6 3.5 5.8 7 11 7s9.4-3.5 11-7c-1.6-3.5-5.8-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.2a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z" />
+            </svg>
+            <span>Быстрый просмотр</span>
+          </button>
+        )}
       </div>
       <h3 className="product-card__title">
         {product.shortTitle ?? product.title}
@@ -43,7 +71,7 @@ export default function ProductCard({ product, onOrder }) {
       <p className="product-card__price">Цена: {formatPrice(product.price)}</p>
 
       <button
-        className="button button--primary"
+        className="button button--primary product-card__cart"
         type="button"
         onClick={() => add(product.id)}
       >

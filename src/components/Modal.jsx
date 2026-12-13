@@ -1,7 +1,14 @@
 import { useEffect } from "react";
 
 /** variant: "modal" | "phone-hours" | "popup" — берёт классы из style.css */
-export default function Modal({ open, onClose, title, variant = "modal", children }) {
+export default function Modal({
+  open,
+  onClose,
+  title,
+  variant = "modal",
+  className = "",
+  children,
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -25,7 +32,7 @@ export default function Modal({ open, onClose, title, variant = "modal", childre
       aria-label={title}
     >
       <div className={`${variant}__overlay`} onClick={onClose} />
-      <div className={boxClass}>
+      <div className={className ? `${boxClass} ${className}` : boxClass}>
         <button
           className={`${variant}__close`}
           type="button"

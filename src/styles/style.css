@@ -581,12 +581,15 @@ a:focus-visible {
 
 /* Кнопки в карточке товара (Подробно и Заказать) */
 .product-card__actions {
-  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   flex-wrap: nowrap; /* Всегда в одну строку */
+}
+
+.product-card__cart {
+  margin-top: auto;
 }
 
 .product-card__details,
@@ -1964,4 +1967,310 @@ body,
   opacity: 1;
   pointer-events: auto;
   transform: none;
+}
+
+/* ==========================================================================
+   15. КАТАЛОГ: СОРТИРОВКА, ПОДСКАЗКИ ПОИСКА, ПОЯВЛЕНИЕ КАРТОЧЕК, БЫСТРЫЙ ПРОСМОТР
+   ========================================================================== */
+
+/* --- Сортировка в каталоге --- */
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.catalog-toolbar__count {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+.catalog-toolbar__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.95rem;
+}
+
+.catalog-toolbar__select {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.catalog-toolbar__select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* --- Подсказки в поиске с фото --- */
+.site-header__search {
+  position: relative;
+}
+
+.search-suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 300;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.search-suggest__list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+}
+
+.search-suggest__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-suggest__item:hover,
+.search-suggest__item--active {
+  background-color: var(--color-surface);
+}
+
+.search-suggest__img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+}
+
+.search-suggest__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-suggest__title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.search-suggest__price {
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.search-suggest__empty {
+  margin: 0;
+  padding: 14px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.search-suggest__all {
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-top: 1px solid var(--color-surface);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-suggest__all:hover {
+  background-color: var(--color-surface-accent);
+}
+
+/* --- Плавное появление карточек при прокрутке --- */
+.reveal-card {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.55s ease var(--reveal-delay, 0ms),
+    transform 0.55s ease var(--reveal-delay, 0ms),
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.reveal-card--visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* --- Кнопка быстрого просмотра на карточке --- */
+.product-card__media {
+  position: relative;
+}
+
+.product-card__quick {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.96);
+  color: #222;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.product-card__quick svg {
+  fill: currentColor;
+}
+
+.product-card:hover .product-card__quick,
+.product-card:focus-within .product-card__quick,
+.product-card__quick:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.product-card__quick:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+@media (hover: none) {
+  .product-card__quick {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* --- Модальное окно быстрого просмотра --- */
+.quick-view__content {
+  width: min(100%, 880px);
+}
+
+.quick-view {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) 1fr;
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.quick-view__media {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.quick-view__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.quick-view__title {
+  margin: 0 0 var(--space-sm);
+  font-size: 1.35rem;
+}
+
+.quick-view__price {
+  margin: 0 0 var(--space-md);
+  color: var(--color-primary);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.quick-view__text {
+  margin: 0 0 var(--space-md);
+  color: var(--color-muted);
+}
+
+.quick-view__specs {
+  margin: 0 0 var(--space-lg);
+  padding-left: var(--space-lg);
+  color: var(--color-text);
+}
+
+.quick-view__specs li + li {
+  margin-top: var(--space-xs);
+}
+
+.quick-view__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 640px) {
+  .quick-view {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-view__media {
+    max-width: 260px;
+  }
+
+  .quick-view__details {
+    width: 100%;
+  }
+}
+
+:root[data-theme="dark"] .product-card__quick {
+  background-color: rgba(31, 34, 38, 0.96);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .product-card__quick:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
 }
